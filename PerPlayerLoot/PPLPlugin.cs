@@ -124,11 +124,11 @@ namespace PerPlayerLoot
             packetWriter.Write((short) chestId);
             packetWriter.Write((byte) slot);
 
-            short netId = (short)item.netID;
-            if (item.Name == null)
+            if (item == null || item.Name == null)
             {
-                netId = 0;
+                item = new Item();
             }
+            short netId = (short)item.type;
 
             packetWriter.Write((short) item.stack);
             packetWriter.Write(item.prefix);
@@ -174,7 +174,7 @@ namespace PerPlayerLoot
             e.Player.SendInfoMessage("Loot in this chest is saved per-player!");
 
             // spoof chest slots
-            for (int slot = 0; slot < Chest.maxItems; slot++)
+            for (int slot = 0; slot < fakeChest.maxItems; slot++)
             {
                 // make a fake item stack
                 Item item = fakeChest.item[slot];
@@ -206,7 +206,11 @@ namespace PerPlayerLoot
             {
                 int chestId = Chest.FindChest(e.TileX, e.TileY - 1);
                 if (chestId != -1)
-                    Main.chest[chestId].item = new Item[Chest.maxItems];
+                {
+                    Main.chest[chestId].item = new Item[Main.chest[chestId].maxItems];
+                    for (int slot = 0; slot < Main.chest[chestId].maxItems; slot++)
+                        Main.chest[chestId].item[slot] = new Item();
+                }
             }
 
             fakeChestDb.SetChestPlayerPlaced(e.TileX, e.TileY - 1); // this -1 is mysterious

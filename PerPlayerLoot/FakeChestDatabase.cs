@@ -109,7 +109,7 @@ namespace PerPlayerLoot
                             {
                                 if (jItem == null)
                                 {
-                                    items.Add(null);
+                                    items.Add(new Item());
                                     continue;
                                 }
 
@@ -122,9 +122,7 @@ namespace PerPlayerLoot
                             }
                         }
 
-                        Chest chest = new Chest(); // construct a terraria chest
-                        chest.x = Convert.ToInt32(reader["x"]);
-                        chest.y = Convert.ToInt32(reader["y"]);
+                        Chest chest = new Chest(chestId, Convert.ToInt32(reader["x"]), Convert.ToInt32(reader["y"]), false, items.Count);
                         chest.item = items.ToArray();
 
                         // save it in the fake chest map
@@ -158,7 +156,7 @@ namespace PerPlayerLoot
             //I think it's too frequent, I suggest commenting out.
         }
 
-        public void SaveFakeChests(string? PlayerUuid = null, int? ChestId = null)
+        public void SaveFakeChests(string PlayerUuid = null, int? ChestId = null)
         {
             //TSPlayer.Server.SendInfoMessage("Saving per-player loot chest inventories...");
             //I think it's too frequent, I suggest commenting out.
@@ -194,9 +192,12 @@ namespace PerPlayerLoot
                         {
                             var jItem = new JItem();
 
-                            jItem.id = item.type;
-                            jItem.stack = item.stack;
-                            jItem.prefix = item.prefix;
+                            if (item != null)
+                            {
+                                jItem.id = item.type;
+                                jItem.stack = item.stack;
+                                jItem.prefix = item.prefix;
+                            }
 
                             jItems.Add(jItem);
                         }
@@ -252,12 +253,7 @@ namespace PerPlayerLoot
                 var realChest = Main.chest[chestId];
 
                 // copy the chest data from the real untouched chest
-                var fakeChest = new Chest
-                {
-                    x = realChest.x,
-                    y = realChest.y
-                };
-                realChest.item.CopyTo(fakeChest.item, 0);
+                var fakeChest = realChest.CloneWithSeparateItems();
 
                 // save it in the fake chest list
                 fakeChestsMap[playerUuid][chestId] = fakeChest;
